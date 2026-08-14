@@ -1,0 +1,386 @@
+@import 'tailwindcss';
+
+/* ────────────────────────────────────────────────────────────────────────────
+   NOCTURNE — design system
+   Monochrome black paper · bone-white ink · a single bleeding red.
+   Tailwind 4: tokens live in @theme (no tailwind.config.ts).
+   ──────────────────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* paper — the dark ground, from deepest void to charcoal */
+  --color-void: #060606;
+  --color-paper: #0b0b0c;
+  --color-paper-2: #111113;
+  --color-paper-3: #17171a;
+  --color-ash: #242427;
+
+  /* ink — the marks we leave */
+  --color-ink: #e9e6df;
+  --color-ink-soft: #b8b4ab;
+  --color-ink-faint: #6f6c64;
+  --color-ink-ghost: #3a3934;
+
+  /* the one red — ink bleed, stamps, underlines, alarm */
+  --color-blood: #e0322d;
+  --color-blood-deep: #9e1d1a;
+
+  --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  --font-type: 'Special Elite', 'Courier New', monospace;
+  --font-hand: 'Caveat', cursive;
+  --font-scrawl: 'Shadows Into Light Two', cursive;
+  --font-read: 'Spectral', Georgia, serif;
+
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ink: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ── base ─────────────────────────────────────────────────────────────────── */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: auto; /* Lenis owns scrolling */
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-read);
+  font-weight: 300;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-blood);
+  color: var(--color-void);
+}
+
+/* thin, pencil-like scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink-ghost);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-faint);
+}
+
+/* ── textures ─────────────────────────────────────────────────────────────── */
+
+/* fine paper grain — a tiled SVG fractal noise, fixed to the viewport */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* a soft vignette so the page edges fall into shadow like a real spread */
+.vignette::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 110% 80% at 50% 45%,
+    transparent 55%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+/* subtle ruled-paper guide lines, used on notebook surfaces */
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    color-mix(in srgb, var(--color-ink) 6%, transparent) 32px
+  );
+}
+
+/* dotted grid, for study surfaces */
+.dotgrid {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-ink) 10%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+/* ── ink marks ────────────────────────────────────────────────────────────── */
+
+/* a hand-scratched underline that wobbles */
+.ink-underline {
+  position: relative;
+}
+.ink-underline::after {
+  content: '';
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: -0.15em;
+  height: 0.4em;
+  background: var(--color-blood);
+  clip-path: polygon(
+    0 55%, 8% 40%, 18% 60%, 30% 38%, 42% 58%, 55% 42%,
+    68% 60%, 80% 40%, 92% 58%, 100% 45%, 100% 100%, 0 100%
+  );
+  opacity: 0.85;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-ink);
+}
+.ink-underline:hover::after,
+.ink-underline[data-active='true']::after {
+  transform: scaleX(1);
+}
+
+/* rough, torn border box */
+.torn {
+  position: relative;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-ink-ghost);
+  box-shadow:
+    inset 0 0 40px rgba(0, 0, 0, 0.6),
+    0 18px 40px -22px rgba(0, 0, 0, 0.9);
+}
+.torn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='r'%3E%3CfeTurbulence baseFrequency='0.04' numOctaves='2' result='t'/%3E%3CfeColorMatrix in='t' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 -4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)' opacity='0.5'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.4;
+}
+
+/* an ink-styled button: a stamped, slightly crooked block */
+.btn-ink {
+  font-family: var(--font-type);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: transparent;
+  border: 1px solid var(--color-ink-faint);
+  padding: 0.6rem 1.3rem;
+  cursor: pointer;
+  position: relative;
+  transition:
+    color 0.3s var(--ease-ink),
+    border-color 0.3s var(--ease-ink),
+    transform 0.3s var(--ease-paper);
+}
+.btn-ink::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-blood);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  z-index: -1;
+  transition: transform 0.32s var(--ease-ink);
+}
+.btn-ink:hover {
+  color: var(--color-void);
+  border-color: var(--color-blood);
+  transform: translateY(-2px) rotate(-0.4deg);
+}
+.btn-ink:hover::before {
+  transform: scaleY(1);
+}
+
+/* ── frames · tape · post-its ─────────────────────────────────────────────── */
+
+/* a strip of translucent washi tape */
+.frame-tape {
+  background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  border-left: 1px dashed color-mix(in srgb, var(--color-ink) 22%, transparent);
+  border-right: 1px dashed color-mix(in srgb, var(--color-ink) 22%, transparent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(1px);
+}
+
+/* a sticky note pressed onto the page — light paper on the dark spread */
+.postit {
+  padding: 0.85rem 1rem 1rem;
+  box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.85);
+}
+/* folded bottom-right corner */
+.postit::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 16px 16px;
+  border-color: transparent transparent rgba(0, 0, 0, 0.16) transparent;
+}
+/* the pin holding it */
+.postit-pin {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  margin-left: -6px;
+  height: 12px;
+  width: 12px;
+  border-radius: 9999px;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.55),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* a physical-feeling pin board surface for loose sticky notes */
+.board-surface {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--color-ink) 9%, transparent) 1px, transparent 1px),
+    radial-gradient(ellipse 120% 80% at 50% 30%, transparent 60%, rgba(0, 0, 0, 0.45) 100%);
+  background-size: 22px 22px, 100% 100%;
+  border: 1px solid var(--color-ink-ghost);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.55),
+    0 20px 50px -28px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* form fields in the studio editor */
+.field {
+  width: 100%;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-ink-ghost);
+  color: var(--color-ink);
+  font-family: var(--font-read);
+  font-size: 0.95rem;
+  padding: 0.55rem 0.7rem;
+  outline: none;
+  transition: border-color 0.25s var(--ease-ink);
+}
+.field:focus {
+  border-color: var(--color-blood);
+}
+.field::placeholder {
+  color: var(--color-ink-ghost);
+}
+select.field {
+  appearance: none;
+  cursor: pointer;
+}
+
+/* ── type helpers ─────────────────────────────────────────────────────────── */
+
+.t-stamp {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+.t-type {
+  font-family: var(--font-type);
+  letter-spacing: 0.12em;
+}
+.t-hand {
+  font-family: var(--font-hand);
+  line-height: 1.15;
+}
+.t-scrawl {
+  font-family: var(--font-scrawl);
+}
+
+/* red stamp, as if pressed by hand */
+.stamp {
+  font-family: var(--font-type);
+  color: var(--color-blood);
+  border: 2px solid var(--color-blood);
+  padding: 0.15em 0.55em;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.65rem;
+  display: inline-block;
+  transform: rotate(-6deg);
+  opacity: 0.9;
+  mix-blend-mode: screen;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-blood) 30%, transparent);
+}
+
+/* ── animations ───────────────────────────────────────────────────────────── */
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.4; }
+  94% { opacity: 1; }
+  97% { opacity: 0.7; }
+  98% { opacity: 1; }
+}
+.flicker {
+  animation: flicker 6s infinite var(--ease-ink);
+}
+
+@keyframes drift {
+  0% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(1.5deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+.drift {
+  animation: drift 7s ease-in-out infinite;
+}
+
+/* handwriting reveal: clip the text from left as if being written */
+.write-in {
+  background-image: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* used by GSAP split reveals — start hidden */
+.reveal-line {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift,
+  .flicker {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
